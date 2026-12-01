@@ -732,7 +732,7 @@ jobs:
         working-directory: swift
         run: xcodebuild build -scheme HyperUuid -destination "generic/platform=iOS"
 
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         if: ${{ !cancelled() }}
         with:
           go-version-file: go/go.mod
@@ -842,7 +842,7 @@ jobs:
           global-json-file: global.json
 
       # The android workload's build tasks run on a JDK.
-      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "25"
@@ -919,7 +919,7 @@ jobs:
             echo "$rid: the CoreCLR APK carries lib/$abi/libhyperuuid.so; the Native AOT APK links the core in; both pass zipalign -P 16"
           done
 
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go/go.mod
           cache-dependency-path: go/go.sum
