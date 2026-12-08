@@ -148,7 +148,7 @@ jobs:
   core:
     needs: [changes]
     if: needs.changes.outputs.docs_only != 'true'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-core.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-core.yml@per-leg-board
     # A reusable workflow can never escalate beyond what the calling job was granted, so the
     # two scopes attest-build-provenance needs have to be handed down from here — id-token to
     # mint the OIDC token it signs with, attestations to record the result. contents stays
@@ -175,7 +175,7 @@ jobs:
   build-static:
     needs: [changes]
     if: needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true' || needs.changes.outputs.swift == 'true'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-build-static.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-build-static.yml@per-leg-board
     permissions:
       contents: read
       id-token: write
@@ -190,7 +190,7 @@ jobs:
   build-android:
     needs: [changes]
     if: github.event_name != 'pull_request'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-build-android.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-build-android.yml@per-leg-board
     permissions:
       contents: read
       id-token: write
@@ -205,7 +205,7 @@ jobs:
   core-proofs:
     needs: [changes]
     if: github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-core-proofs.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-core-proofs.yml@per-leg-board
     permissions:
       contents: read
     with:
@@ -229,7 +229,7 @@ jobs:
   core-checks:
     needs: [changes]
     if: github.event_name != 'pull_request'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-core-checks.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-core-checks.yml@per-leg-board
     permissions:
       contents: read
     with:
@@ -247,7 +247,7 @@ jobs:
   test-csharp:
     needs: [changes, core, build-static]
     if: ${{ !cancelled() && needs.core.result == 'success' && (needs.build-static.result == 'success' || needs.build-static.result == 'skipped') && (needs.changes.outputs.csharp == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
-    uses: SkunkWerkx/.github/.github/workflows/hyper-test-csharp.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-test-csharp.yml@per-leg-board
     permissions:
       contents: read
     with:
@@ -274,7 +274,7 @@ jobs:
   test-java:
     needs: [changes, core]
     if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.java == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
-    uses: SkunkWerkx/.github/.github/workflows/hyper-test-java.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-test-java.yml@per-leg-board
     permissions:
       contents: read
       id-token: write
@@ -294,7 +294,7 @@ jobs:
   test-python:
     needs: [changes, core]
     if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.python == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
-    uses: SkunkWerkx/.github/.github/workflows/hyper-test-python.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-test-python.yml@per-leg-board
     permissions:
       contents: read
     with:
@@ -305,7 +305,7 @@ jobs:
   test-ruby:
     needs: [changes, core]
     if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.ruby == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
-    uses: SkunkWerkx/.github/.github/workflows/hyper-test-ruby.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-test-ruby.yml@per-leg-board
     permissions:
       contents: read
       id-token: write
@@ -329,7 +329,7 @@ jobs:
   test-php:
     needs: [changes, core]
     if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.php == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
-    uses: SkunkWerkx/.github/.github/workflows/hyper-build-php-extension.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-build-php-extension.yml@per-leg-board
     permissions:
       contents: read
       id-token: write
@@ -346,7 +346,7 @@ jobs:
   test-swift:
     needs: [changes, core, build-static]
     if: ${{ !cancelled() && needs.core.result == 'success' && needs.build-static.result == 'success' && (needs.changes.outputs.swift == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
-    uses: SkunkWerkx/.github/.github/workflows/hyper-test-swift.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-test-swift.yml@per-leg-board
     permissions:
       contents: read
     with:
@@ -357,7 +357,7 @@ jobs:
   test-typescript:
     needs: [changes, core]
     if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.typescript == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
-    uses: SkunkWerkx/.github/.github/workflows/hyper-test-typescript.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-test-typescript.yml@per-leg-board
     permissions:
       contents: read
       id-token: write
@@ -370,7 +370,7 @@ jobs:
   test-r:
     needs: [changes, core]
     if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.r == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
-    uses: SkunkWerkx/.github/.github/workflows/hyper-test-r.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-test-r.yml@per-leg-board
     permissions:
       contents: read
     with:
@@ -381,7 +381,7 @@ jobs:
   test-go:
     needs: [changes]
     if: needs.changes.outputs.go == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-test-go.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-test-go.yml@per-leg-board
     permissions:
       contents: read
     with:
@@ -399,7 +399,7 @@ jobs:
   pack-c:
     needs: [changes, core, build-static, build-android]
     if: github.event_name != 'pull_request'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-test-c.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-test-c.yml@per-leg-board
     permissions:
       contents: read
     with:
@@ -412,7 +412,7 @@ jobs:
   build-wasm:
     needs: [changes]
     if: github.event_name != 'pull_request'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-build-wasm.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-build-wasm.yml@per-leg-board
     # Handed down for the same reason as core's: the ruby.wasm job attests the archives the
     # companion gem ships, and the WASI job its module.
     permissions:
@@ -462,7 +462,7 @@ jobs:
   build-wheels:
     needs: [changes]
     if: github.event_name != 'pull_request'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-build-wheels.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-build-wheels.yml@per-leg-board
     # Same two scopes core hands down, for the same reason: the forge attests each wheel and
     # cannot escalate past what this job was granted.
     permissions:
@@ -575,7 +575,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: SkunkWerkx/.github
-          ref: master
+          ref: per-leg-board
           path: .hyperforge
           persist-credentials: false
 
@@ -1152,7 +1152,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: SkunkWerkx/.github
-          ref: master
+          ref: per-leg-board
           path: .hyperforge
           persist-credentials: false
 
@@ -1306,7 +1306,7 @@ jobs:
   nuget-org-pack:
     needs: [changes, forge]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.purpose == 'release'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-pack-nuget.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-pack-nuget.yml@per-leg-board
     permissions:
       contents: read
       actions: read
@@ -1322,7 +1322,7 @@ jobs:
   crate-pack:
     needs: [changes, forge]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.purpose == 'release'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-pack-crate.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-pack-crate.yml@per-leg-board
     permissions:
       contents: read
       id-token: write
@@ -1331,7 +1331,7 @@ jobs:
   maven-pack:
     needs: [changes, forge]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.purpose == 'release'
-    uses: SkunkWerkx/.github/.github/workflows/hyper-pack-maven.yml@master
+    uses: SkunkWerkx/.github/.github/workflows/hyper-pack-maven.yml@per-leg-board
     permissions:
       contents: read
       actions: read
