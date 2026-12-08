@@ -1,14 +1,26 @@
-## Submission
+## Resubmission
 
-This is a new submission.
+This is a resubmission of a new package, reviewed as 1.1.0. It is 1.1.1 because the package
+shares its version with the project's bindings for other languages, and their 1.1.0 was
+already released. The package's own R and C sources differ from the reviewed ones only in the
+version and the changes below; the vendored crates are at their current releases.
+Changed as the review asked:
+
+* The Description spells out its acronyms: "universally unique identifiers (UUIDs)",
+  "Request for Comments (RFC) 9562" and "missing values (NA)".
+* The reference is written `Davis, Peabody and Leach (2024) <doi:10.17487/RFC9562>`, with
+  only the year in parentheses.
+* `uuid_namespaces.Rd`, `uuid_nil.Rd` and `uuid_v7_max_batch.Rd` have a `\value` section.
+  The three document exported constants, not functions; each section gives the object's
+  type and length and what it holds.
 
 ## Test environments
 
-* macOS 27.2 on Apple M6 (aarch64-apple-darwin27.0.0), R 4.6.2 (Homebrew build), rustc and
-  cargo 1.99.1.
+* macOS 27.2.1 on Apple M6 (aarch64-apple-darwin27.0.0), R 4.6.2 (Homebrew build), rustc and
+  cargo 1.100.0.
 * Debian forky/sid on x86-64 (the `rocker/r-devel` image), R Under development (unstable)
-  (2026-11-01 r90825), with the distribution's rustc and cargo 1.97.1.
-* The release's CI (GitHub Actions, rustc and cargo 1.99.1), `R CMD check --no-manual
+  (2026-12-07 r91037), with the distribution's rustc and cargo 1.99.1.
+* The release's CI (GitHub Actions, rustc and cargo 1.100.1), `R CMD check --no-manual
   --as-cran` failing on any NOTE, on the source the submitted tarball was built from: Ubuntu
   26.04 x86-64 with R 4.6.2 and R 4.5.3, Ubuntu 26.04 aarch64 with R 4.6.2, macOS 27 aarch64
   with R 4.6.2, and Windows Server 2022 x86-64 with R 4.6.2 (ucrt) and rustup's
@@ -16,7 +28,7 @@ This is a new submission.
 
 ## R CMD check results
 
-`R CMD check --as-cran hyperuuid_1.1.0.tar.gz`, with `_R_CHECK_CRAN_INCOMING_REMOTE_=TRUE`.
+`R CMD check --as-cran hyperuuid_1.1.1.tar.gz`, with `_R_CHECK_CRAN_INCOMING_REMOTE_=TRUE`.
 
 macOS, R 4.6.2, with the PDF manual (TinyTeX), `checkbashisms`, `qpdf` and `pandoc` installed:
 

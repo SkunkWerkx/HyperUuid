@@ -44,6 +44,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **R — the constants document their value.** `uuid_nil`, `uuid_max`, `uuid_namespaces` and
+  `uuid_v7_max_batch` each have a Value section, and the package description spells out its
+  acronyms and cites RFC 9562 in CRAN's reference form. *(R)*
 - **Ruby — `require "hyperuuid"` is silent under `ruby -w`.** 1.1.0 printed "method
   redefined; discarding old new_v4" and "previous definition of new_v4 was here" for each of
   the thirteen `Runtime` doors whenever the Magnus extension loaded, 26 lines on every require

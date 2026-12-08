@@ -1,3 +1,12 @@
+# hyperuuid (development version)
+
+## Changed
+
+* The help pages of the constants `uuid_nil`, `uuid_max`, `uuid_namespaces` and
+  `uuid_v7_max_batch` have a Value section: each object's type and length and what it holds.
+* The package description spells out its acronyms and cites RFC 9562 as Davis, Peabody and
+  Leach (2024).
+
 # hyperuuid 1.1.0
 
 ## Added
