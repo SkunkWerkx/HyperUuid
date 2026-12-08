@@ -9,6 +9,10 @@ An integer, \code{67108864L}.
 \usage{
 uuid_v7_max_batch
 }
+\value{
+A constant, not a function: an integer vector of length one, the largest \code{n}
+\code{\link[=uuid_v7]{uuid_v7()}} and \code{\link[=uuid_v7_raw]{uuid_v7_raw()}} accept with a scalar \code{time}.
+}
 \description{
 A scalar \code{time} generates one batch, a contiguous run of the process-wide v7 stream's
 steps at 64 ids to a step, so a call holds at most this many ids (2^26, every step one

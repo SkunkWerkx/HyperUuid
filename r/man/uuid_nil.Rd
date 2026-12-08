@@ -12,6 +12,11 @@ uuid_nil
 
 uuid_max
 }
+\value{
+Constants, not functions: each is a character vector of length one holding one
+lowercase hyphenated id, \code{uuid_nil} the nil UUID (128 zero bits) and \code{uuid_max} the max
+UUID (128 one bits). Both are valid input wherever an id is taken.
+}
 \description{
 The two special values of RFC 9562 sections 5.9 and 5.10. Neither has an RFC 9562
 variant, so \code{\link[=uuid_is_rfc]{uuid_is_rfc()}} is \code{FALSE} for both.

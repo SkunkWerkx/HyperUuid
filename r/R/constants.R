@@ -6,6 +6,8 @@
 #' request, or pass a `time` of length `n`.
 #'
 #' @format An integer, `67108864L`.
+#' @return A constant, not a function: an integer vector of length one, the largest `n`
+#'   [uuid_v7()] and [uuid_v7_raw()] accept with a scalar `time`.
 #' @family generate
 #' @export
 #' @examples
@@ -19,6 +21,9 @@ uuid_v7_max_batch <- 67108864L
 #' variant, so [uuid_is_rfc()] is `FALSE` for both.
 #'
 #' @format Strings: `uuid_nil` is all zero bits, `uuid_max` all one bits.
+#' @return Constants, not functions: each is a character vector of length one holding one
+#'   lowercase hyphenated id, `uuid_nil` the nil UUID (128 zero bits) and `uuid_max` the max
+#'   UUID (128 one bits). Both are valid input wherever an id is taken.
 #' @family convert
 #' @export
 #' @examples
@@ -37,6 +42,9 @@ uuid_max <- "ffffffff-ffff-ffff-ffff-ffffffffffff"
 #' `oid` and `x500`.
 #'
 #' @format A named list of four strings.
+#' @return A constant, not a function: a named list of four character vectors of length
+#'   one, each a lowercase hyphenated id to pass as the `namespace` of [uuid_v5()]. The
+#'   names are `dns`, `url`, `oid` and `x500`.
 #' @family generate
 #' @export
 #' @examples

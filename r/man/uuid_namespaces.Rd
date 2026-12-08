@@ -9,6 +9,11 @@ A named list of four strings.
 \usage{
 uuid_namespaces
 }
+\value{
+A constant, not a function: a named list of four character vectors of length
+one, each a lowercase hyphenated id to pass as the \code{namespace} of \code{\link[=uuid_v5]{uuid_v5()}}. The
+names are \code{dns}, \code{url}, \code{oid} and \code{x500}.
+}
 \description{
 The four predefined namespaces for \code{\link[=uuid_v5]{uuid_v5()}} (RFC 9562 appendix A): \code{dns}, \code{url},
 \code{oid} and \code{x500}.

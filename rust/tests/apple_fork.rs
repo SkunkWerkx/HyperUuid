@@ -17,19 +17,23 @@ use std::time::{Duration, Instant};
 
 #[test]
 fn a_forked_child_never_repeats_its_parent() {
-    // current_exe is target/<profile>/deps/apple_fork-<hash>; the example is in ../examples.
+    // The example is target/<profile>/examples/apple_fork. This binary is below that profile
+    // directory at a depth cargo does not promise: deps/apple_fork-<hash> through cargo 1.99,
+    // build/<package>/<hash>/out/apple_fork-<hash> from 1.100. So take the nearest ancestor
+    // that holds the example.
     let exe = std::env::current_exe().unwrap();
     let helper = exe
-        .parent()
-        .and_then(|deps| deps.parent())
-        .unwrap()
-        .join("examples")
-        .join("apple_fork");
-    assert!(
-        helper.exists(),
-        "{} is missing: run `cargo build --example apple_fork` (or an unfiltered `cargo test`)",
-        helper.display()
-    );
+        .ancestors()
+        .skip(1)
+        .map(|dir| dir.join("examples").join("apple_fork"))
+        .find(|helper| helper.exists())
+        .unwrap_or_else(|| {
+            panic!(
+                "no examples/apple_fork above {}: run `cargo build --example apple_fork` (or an \
+                 unfiltered `cargo test`)",
+                exe.display()
+            )
+        });
 
     let mut child = Command::new(&helper)
         .stderr(Stdio::piped())
