@@ -34,8 +34,8 @@ def results(**overrides):
     return base
 
 
-# A pull request's alone: off one, `board` runs the core and every binding but PHP as one job per platform.
-PR_ONLY = {'core', 'core-proofs'} | {f'test-{b}' for b in BINDINGS if b != 'php'}
+# A pull request's alone: off one, `board` runs the core and every binding as one job per platform, PHP in `board-php`.
+PR_ONLY = {'core', 'core-proofs'} | {f'test-{b}' for b in BINDINGS}
 
 
 class GateTests(unittest.TestCase):
@@ -69,10 +69,11 @@ class GateTests(unittest.TestCase):
         for event in ('schedule', 'workflow_dispatch'):
             gates = pr_board.gates(everything, event, 'refs/heads/master', 'board')
             self.assertTrue(gates['board'])
-            self.assertTrue(gates['test-php'], 'PHP keeps its own workflow on a board')
+            self.assertTrue(gates['board-php'])
             self.assertEqual([name for name in PR_ONLY if gates[name]], [])
         gates = pr_board.gates(everything, 'pull_request', 'refs/pull/1/merge')
         self.assertFalse(gates['board'])
+        self.assertFalse(gates['board-php'])
         self.assertTrue(all(gates[name] for name in PR_ONLY))
 
     def test_the_proofs_gate_every_pull_request_that_builds_the_core(self):

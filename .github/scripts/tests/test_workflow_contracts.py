@@ -252,9 +252,9 @@ ATTESTING = {'hyper-core.yml', 'hyper-board.yml', 'hyper-build-static.yml', 'hyp
              'hyper-test-typescript.yml', 'hyper-test-ruby.yml',
              'hyper-pack-nuget.yml', 'hyper-pack-crate.yml', 'hyper-pack-maven.yml'}
 NO_MODE = {'hyper-core-checks.yml', 'hyper-core-proofs.yml', 'hyper-pack-nuget.yml', 'hyper-pack-crate.yml', 'hyper-pack-maven.yml'}
-# A pull request's alone: off one, `board` (hyper-board.yml) runs the core and every binding but PHP,
-# one job per platform.
-PR_ONLY = {'core', 'core-proofs'} | {f'test-{b}' for b in ('csharp', 'java', 'python', 'ruby', 'swift', 'typescript', 'r', 'go')}
+# A pull request's alone: off one, `board` (hyper-board.yml) runs the core and every binding, one job
+# per platform, and `board-php` PHP's builds.
+PR_ONLY = {'core', 'core-proofs'} | {f'test-{b}' for b in ('csharp', 'java', 'python', 'ruby', 'php', 'swift', 'typescript', 'r', 'go')}
 # The release tail of ci.yml, in dependency order (pr_board.py's TAIL): the Forge resolver, the
 # eight pack jobs, the inventory, CodeQL and B; gated on prepare-release.yml's master dispatch
 # with purpose=release (the default), so a purpose=board dispatch runs the board alone.
@@ -319,6 +319,7 @@ class CiTests(unittest.TestCase):
         # The Forge's php_floor_version default (8.2) serves the siblings; this repo says its own.
         m = re.search(r'^      php_floor_version: "(\d+\.\d+)"$', self.jobs['test-php'], re.M)
         self.assertIsNotNone(m)
+        self.assertIn(m.group(0) + '\n', self.jobs['board-php'])
         floor = m.group(1)
         self.assertEqual(floor, '8.3')
         for composer in (ROOT / 'composer.json', ROOT / 'php' / 'composer.json'):
@@ -572,8 +573,18 @@ class CiTests(unittest.TestCase):
             for line in re.findall(r'^      ([\w-]+: .*)$', self.jobs[name].split('    with:\n')[1], re.M):
                 if line.split(':')[0] not in ('mode', 'lint', 'linters'):
                     with self.subTest(job=name, line=line):
-                        self.assertIn(f'      {line}\n', board)
+                        self.assertIn(f'      {line}\n', self.jobs['board-php'] if name == 'test-php' else board)
         self.assertIn('      native_wheels: false\n', self.jobs['build-wheels'])
+
+    def test_php_has_its_own_board_job_off_a_pull_request(self):
+        # Six builds on a platform would add a quarter of an hour to each of `board`'s legs, so
+        # PHP's platforms are a second call, of the workflow `test-php` runs one leg of.
+        php = self.jobs['board-php']
+        self.assertIn('uses: SkunkWerkx/.github/.github/workflows/hyper-build-php-extension.yml@master', php)
+        self.assertEqual(self.needs(php), {'changes'})
+        self.assertEqual(self.gate(php), OFF_A_PULL_REQUEST)
+        self.assertNotIn('      lint:', php)
+        self.assertIn('      mode: ' + MODE + '\n', php)
 
     def test_every_test_caller_needs_the_core(self):
         extra = {'csharp': {'build-static'}, 'swift': {'build-static'}}
@@ -588,8 +599,8 @@ class CiTests(unittest.TestCase):
                 self.assertIn(f"({self.g(binding, 'core', 'ci')})", gate)
                 if binding == 'go':
                     self.assertEqual(gate, f"github.event_name == 'pull_request' && ({self.g(binding, 'core', 'ci')})")
-                # PHP's workflow is its own on a board too (one job per platform); every other binding's job is a pull request's.
-                self.assertEqual("github.event_name == 'pull_request' && " in gate, binding != 'php')
+                # Every binding's own job is a pull request's; a board has `board` and `board-php`.
+                self.assertIn("github.event_name == 'pull_request' && ", gate)
                 if binding != 'go':
                     self.assertTrue(gate.startswith('${{ !cancelled() && '), gate)
                     self.assertIn("needs.core.result == 'success'", gate)
@@ -633,9 +644,10 @@ class CiTests(unittest.TestCase):
         self.assertEqual(self.gate(android), OFF_A_PULL_REQUEST)
 
     def test_php_passes_only_its_floor(self):
-        php = self.jobs['test-php']
-        self.assertNotIn('pr_legs', php)
-        self.assertIn('      php_floor_version: "8.3"\n', php)
+        for name in ('test-php', 'board-php'):
+            php = self.jobs[name]
+            self.assertNotIn('pr_legs', php)
+            self.assertIn('      php_floor_version: "8.3"\n', php)
 
     def test_build_wasm_inputs_are_gated(self):
         wasm = self.jobs['build-wasm']
