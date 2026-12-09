@@ -121,6 +121,36 @@ function run(array $command, string $cwd, array $env = []): string
     return $stdout;
 }
 
+/**
+ * C stand-ins for every symbol the library leaves undefined and SYMBOLS_C does not declare
+ * (Linux). cargo-php stands in for the bindings of the ext-php-rs it was released with, and an
+ * ext-php-rs patch release adds some: 0.17.2 came two days after cargo-php 0.2.5 and the load
+ * failed on `zend_get_executed_filename`. So the list is read from the library, never kept by
+ * hand. cargo-php's own definitions win where it has them: the dynamic loader asks the
+ * executable before a preloaded library.
+ *
+ * A symbol the C library or libgcc provides carries its version in `nm -D` (`malloc@GLIBC_2.2.5`)
+ * and a weak one is `w`, so a plain `U name` is PHP's. Standing in for the C library's own
+ * functions would break the process that loads this, hence the refusal below.
+ */
+function undefined_functions(string $library, string $cwd): string
+{
+    $source = '';
+    foreach (explode("\n", run(['nm', '-D', '--undefined-only', $library], $cwd)) as $line) {
+        if (preg_match('/^\s*U ([A-Za-z_][A-Za-z0-9_]*)$/', $line, $match) !== 1) {
+            continue;
+        }
+        $name = $match[1];
+        if (in_array($name, ['malloc', 'free', 'memcpy', 'strlen', 'abort'], true)) {
+            fail("nm -D printed {$name} without its symbol version: PHP's symbols cannot be told from libc's");
+        }
+        if (preg_match('/\b' . preg_quote($name, '/') . '\b/', SYMBOLS_C) !== 1) {
+            $source .= "int {$name}(void) { return 0; }\n";
+        }
+    }
+    return $source;
+}
+
 if (PHP_OS_FAMILY === 'Windows') {
     fail('cargo-php generates stubs on Linux and macOS only');
 }
@@ -162,7 +192,7 @@ register_shutdown_function(static function () use ($scratch): void {
     }
 });
 $symbols = $scratch . '/symbols' . ($darwin ? '.dylib' : '.so');
-file_put_contents($scratch . '/symbols.c', SYMBOLS_C . "\n");
+file_put_contents($scratch . '/symbols.c', SYMBOLS_C . "\n" . ($darwin ? '' : undefined_functions($library, $rust)));
 run(['cc', '-shared', '-fPIC', '-o', $symbols, $scratch . '/symbols.c'], $scratch);
 $preload = $darwin ? ['DYLD_INSERT_LIBRARIES' => $symbols] : ['LD_PRELOAD' => $symbols];
 $stubs = run(['cargo', 'php', 'stubs', '--stdout', $library], $rust, $preload);
