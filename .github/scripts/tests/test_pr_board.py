@@ -34,6 +34,10 @@ def results(**overrides):
     return base
 
 
+# A pull request's alone: off one, `board` runs the core and every binding but PHP as one job per platform.
+PR_ONLY = {'core', 'core-proofs'} | {f'test-{b}' for b in BINDINGS if b != 'php'}
+
+
 class GateTests(unittest.TestCase):
     def test_gate_names_are_the_boards_jobs(self):
         gates = pr_board.gates(outputs(), 'pull_request')
@@ -60,6 +64,17 @@ class GateTests(unittest.TestCase):
         self.assertEqual(on, {'changes', 'core', 'core-proofs', 'build-static',
                               *(f'test-{b}' for b in BINDINGS)})
 
+    def test_a_board_runs_the_bindings_in_board_and_a_pull_request_in_their_own_jobs(self):
+        everything = outputs(**{key: True for key in ['core', 'ci'] + BINDINGS})
+        for event in ('schedule', 'workflow_dispatch'):
+            gates = pr_board.gates(everything, event, 'refs/heads/master', 'board')
+            self.assertTrue(gates['board'])
+            self.assertTrue(gates['test-php'], 'PHP keeps its own workflow on a board')
+            self.assertEqual([name for name in PR_ONLY if gates[name]], [])
+        gates = pr_board.gates(everything, 'pull_request', 'refs/pull/1/merge')
+        self.assertFalse(gates['board'])
+        self.assertTrue(all(gates[name] for name in PR_ONLY))
+
     def test_the_proofs_gate_every_pull_request_that_builds_the_core(self):
         for changed in (outputs(core=True), outputs(ci=True), outputs(java=True), outputs()):
             with self.subTest(changed=changed):
@@ -78,9 +93,10 @@ class GateTests(unittest.TestCase):
         self.assertFalse(pr_board.gates(everything, 'pull_request', 'refs/pull/1/merge')['test-apple-mobile'])
         self.assertFalse(pr_board.gates(everything, 'pull_request', 'refs/pull/1/merge')['test-android'])
         gates = pr_board.gates(everything, 'workflow_dispatch', 'refs/heads/master', 'release')
-        self.assertTrue(all(gate for name, gate in gates.items() if name != 'core-proofs'))
+        self.assertTrue(all(gate for name, gate in gates.items() if name not in PR_ONLY))
+        self.assertFalse(any(gates[name] for name in PR_ONLY))
         gates = pr_board.gates(everything, 'schedule', 'refs/heads/master')
-        self.assertTrue(all(gate for name, gate in gates.items() if name not in pr_board.TAIL and name != 'core-proofs'))
+        self.assertTrue(all(gate for name, gate in gates.items() if name not in pr_board.TAIL and name not in PR_ONLY))
 
     def test_the_tail_is_gated_on_a_release_dispatch_at_master_only(self):
         on = pr_board.gates(outputs(core=True), 'workflow_dispatch', 'refs/heads/master', 'release')

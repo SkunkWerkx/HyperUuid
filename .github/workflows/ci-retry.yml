@@ -1,0 +1,29 @@
+name: CI — re-run a board the runners failed, once
+
+# GitHub cancels a job no hosted runner took ("The job was not acquired by Runner of type
+# hosted even after multiple attempts") without running a step of it, and a board goes red on
+# nothing of ours. When ci.yml ends red on its first attempt the Forge's hyper-ci-retry.yml
+# reads the run and re-runs the failed jobs, once, only if every job that broke carries that
+# annotation and none an exit code or a timeout, and never once the release tail has started
+# (ci_retry.py in the Forge has the rules and the receipts). A real failure is left as it is.
+#
+# A `workflow_run` workflow runs from the default branch, whatever branch the run was on, and
+# GitHub raises none for a run the GITHUB_TOKEN dispatched: prepare-release.yml's
+# purpose=release run is re-run by hand (`gh run rerun <id> --failed`), before its tail starts.
+on:
+  workflow_run:
+    workflows: ["CI — build native, build wasm, test every binding"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt == 1
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+    uses: SkunkWerkx/.github/.github/workflows/hyper-ci-retry.yml@master
+    with:
+      run_id: ${{ github.event.workflow_run.id }}

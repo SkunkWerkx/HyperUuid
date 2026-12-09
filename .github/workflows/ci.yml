@@ -147,7 +147,7 @@ jobs:
   # change: a binding change can touch nothing here and still needs a core to test against.
   core:
     needs: [changes]
-    if: needs.changes.outputs.docs_only != 'true'
+    if: github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true'
     uses: SkunkWerkx/.github/.github/workflows/hyper-core.yml@master
     # A reusable workflow can never escalate beyond what the calling job was granted, so the
     # two scopes attest-build-provenance needs have to be handed down from here — id-token to
@@ -246,7 +246,7 @@ jobs:
   # scopes, as core does.
   test-csharp:
     needs: [changes, core, build-static]
-    if: ${{ !cancelled() && needs.core.result == 'success' && (needs.build-static.result == 'success' || needs.build-static.result == 'skipped') && (needs.changes.outputs.csharp == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.core.result == 'success' && (needs.build-static.result == 'success' || needs.build-static.result == 'skipped') && (needs.changes.outputs.csharp == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
     uses: SkunkWerkx/.github/.github/workflows/hyper-test-csharp.yml@master
     permissions:
       contents: read
@@ -273,7 +273,7 @@ jobs:
       csharp_runtimes_dir: csharp/HyperUuid/runtimes
   test-java:
     needs: [changes, core]
-    if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.java == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.core.result == 'success' && (needs.changes.outputs.java == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
     uses: SkunkWerkx/.github/.github/workflows/hyper-test-java.yml@master
     permissions:
       contents: read
@@ -293,7 +293,7 @@ jobs:
       jdk_floor_version: "21"
   test-python:
     needs: [changes, core]
-    if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.python == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.core.result == 'success' && (needs.changes.outputs.python == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
     uses: SkunkWerkx/.github/.github/workflows/hyper-test-python.yml@master
     permissions:
       contents: read
@@ -304,7 +304,7 @@ jobs:
       project: HyperUuid
   test-ruby:
     needs: [changes, core]
-    if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.ruby == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.core.result == 'success' && (needs.changes.outputs.ruby == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
     uses: SkunkWerkx/.github/.github/workflows/hyper-test-ruby.yml@master
     permissions:
       contents: read
@@ -328,7 +328,7 @@ jobs:
       ruby_compat_version: "3.4"
   test-php:
     needs: [changes, core]
-    if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.php == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && (needs.core.result == 'success' || needs.core.result == 'skipped') && (needs.changes.outputs.php == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
     uses: SkunkWerkx/.github/.github/workflows/hyper-build-php-extension.yml@master
     permissions:
       contents: read
@@ -345,7 +345,7 @@ jobs:
       php_floor_version: "8.3"
   test-swift:
     needs: [changes, core, build-static]
-    if: ${{ !cancelled() && needs.core.result == 'success' && needs.build-static.result == 'success' && (needs.changes.outputs.swift == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.core.result == 'success' && needs.build-static.result == 'success' && (needs.changes.outputs.swift == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
     uses: SkunkWerkx/.github/.github/workflows/hyper-test-swift.yml@master
     permissions:
       contents: read
@@ -356,7 +356,7 @@ jobs:
       project: HyperUuid
   test-typescript:
     needs: [changes, core]
-    if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.typescript == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.core.result == 'success' && (needs.changes.outputs.typescript == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
     uses: SkunkWerkx/.github/.github/workflows/hyper-test-typescript.yml@master
     permissions:
       contents: read
@@ -369,7 +369,7 @@ jobs:
       project: HyperUuid
   test-r:
     needs: [changes, core]
-    if: ${{ !cancelled() && needs.core.result == 'success' && (needs.changes.outputs.r == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.core.result == 'success' && (needs.changes.outputs.r == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true') }}
     uses: SkunkWerkx/.github/.github/workflows/hyper-test-r.yml@master
     permissions:
       contents: read
@@ -380,7 +380,7 @@ jobs:
       project: HyperUuid
   test-go:
     needs: [changes]
-    if: needs.changes.outputs.go == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true'
+    if: github.event_name == 'pull_request' && (needs.changes.outputs.go == 'true' || needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true')
     uses: SkunkWerkx/.github/.github/workflows/hyper-test-go.yml@master
     permissions:
       contents: read
@@ -391,13 +391,71 @@ jobs:
       mode: ${{ github.event_name == 'pull_request' && 'pr' || 'release' }}
       crate: hyperuuid
       go_version_file: go/go.mod
+  # A board (the weekly schedule, a purpose=board dispatch, a release's preparation) runs the core,
+  # every binding's suite and the RID's wheel as one job per platform (hyper-board.yml, written
+  # from the workflows above by the Forge's board_gen.py): eight runners where one job per binding
+  # and platform asked for seventy, and a board could not get them. A pull request never comes
+  # here: it runs `core` and the `test-<binding>` jobs above, one leg of what it touched. PHP is
+  # `test-php` on both: its own workflow, one job per platform.
+  board:
+    needs: [changes, build-static]
+    if: github.event_name != 'pull_request'
+    uses: SkunkWerkx/.github/.github/workflows/hyper-board.yml@master
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    with:
+      mode: ${{ github.event_name == 'pull_request' && 'pr' || 'release' }}
+      linters: sweep
+      crate: hyperuuid
+      project: HyperUuid
+      extra_features: uuid1
+      no_std_rustflags: --cfg getrandom_backend="custom"
+      clippy_targets: aarch64-linux-android
+      go_version_file: go/go.mod
+      # A jar has no per-platform package selection like NuGet's RID folders, so the binding
+      # takes the pipeline's explicit per-leg placement for in-repo testing.
+      java_resources_dir: java/src/main/resources/native
+      # JDK 21 is the jar's floor (JNI on 21–24), shipped beside the primary 25; it reaches
+      # EOL at Temurin on 2029-12-31, then this input and `java_jni` go.
+      java_jni: true
+      jdk_floor_version: "21"
+      # Turns the package's Native AOT claim into a per-platform receipt: publish on all five
+      # legs, fail on any ILxxxx/AOTxxxx trim diagnostic, then actually run the produced
+      # binary and require exit 0. The log uploads as aot-report-{rid}. The smoke test
+      # exercises the real surface — including the non-throwing Try* path and the raw-byte
+      # span transforms — so this covers the AOT-sensitive parts, not just NewV4().
+      csharp_aot_project: csharp/HyperUuid.AotSmokeTest/HyperUuid.AotSmokeTest.csproj
+      csharp_aot_frameworks: "net10.0 net11.0"
+      # The suite and the AOT smoke test run on net10.0 and net11.0 on every desktop and musl
+      # leg: the forge installs the global.json SDK plus the 10.0 runtime and publishes once
+      # per framework. iOS, Mac Catalyst and Android stay .NET 11 (HYPERUUID003); Blazor
+      # WebAssembly takes both.
+      csharp_test_project: csharp/HyperUuid.Tests/HyperUuid.Tests.csproj
+      csharp_extra_runtime: "10.0"
+      # The csproj's runtimes/**/native wildcard stages at pack time, so the binding takes the
+      # pipeline's explicit per-leg placement for in-repo testing.
+      csharp_runtimes_dir: csharp/HyperUuid/runtimes
+      pure_env: HYPERUUID_PURE
+      # The forge's ruby_version default (4.0, the current release) is the primary ABI; this
+      # adds a second Magnus build+suite against 3.4 so each platform gem can ship both. A
+      # Magnus extension is bound to one Ruby minor — unlike PyO3's abi3 wheels, which is why
+      # Python needs no equivalent input. Keep this in step with ruby/Rakefile's ABIS, the
+      # Forge's ruby.abis default (RUBY_ABIS in hyper_config.py, which its pack-gems action
+      # packs) and hyper-build-wasm.yml's ruby_wasm_abis default; `rake native:gem` aborts
+      # naming the missing file if they drift. Ruby 3.4 goes EOL 2028-03-31 — clear this line
+      # then and 3.4 consumers fall back to the universal Fiddle gem, which is exactly what
+      # it's there for.
+      ruby_compat_version: "3.4"
+
   # The C archives the release attaches, packed from this run's libraries the way the tag run
   # packs them (c_package.py pack over every RID, the Android archives included, and the
   # layout check), uploaded as c-packages-ci. The per-RID smokes ran on the core legs and the
   # formatter in core-checks, so this is the pack alone; test-apple-mobile packs and smokes
   # its four Apple mobile archives itself, so it never waits on this job.
   pack-c:
-    needs: [changes, core, build-static, build-android]
+    needs: [changes, board, build-static, build-android]
     if: github.event_name != 'pull_request'
     uses: SkunkWerkx/.github/.github/workflows/hyper-test-c.yml@master
     permissions:
@@ -473,6 +531,8 @@ jobs:
       # pr: the Pyodide wheel and its in-browser suite only; the native wheels are packaging.
       mode: ${{ github.event_name == 'pull_request' && 'pr' || 'release' }}
       crate: hyperuuid
+      # The eight native wheels are the board's: each leg builds its RID's, after the core it built.
+      native_wheels: false
 
   # iOS and Mac Catalyst, for the three bindings that reach them. Neither platform loads a
   # library: the core is linked into the app, from the static libraries build-static
@@ -971,7 +1031,7 @@ jobs:
   #    installs no wasm workload.
   # The runner image's SDK is not assumed to be the only one: the job logs which are there.
   test-nuget-package:
-    needs: [changes, core, build-static]
+    needs: [changes, board, build-static]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -1137,7 +1197,7 @@ jobs:
   # workflow calls above resolve the same way.
   test-npm-package:
     # node-<rid> comes from the TypeScript legs, node-wasm32-wasip1 from build-wasm.
-    needs: [changes, core, build-wasm, test-typescript]
+    needs: [changes, board, build-wasm]
     if: github.event_name != 'pull_request'
     strategy:
       fail-fast: false
@@ -1264,10 +1324,8 @@ jobs:
   # name contains head, sha, commit, branch or ref as a pull request head, and in a read-only
   # job it reports the checkout as a cache-poisoning step (actions/cache-poisoning/poisonable-step).
   forge:
-    needs: [changes, core, build-static, build-android, core-checks, test-csharp, test-java,
-            test-python, test-ruby, test-php, test-swift, test-typescript, test-r, test-go, pack-c,
-            build-wasm, build-wheels, test-nuget-package, test-npm-package, test-apple-mobile,
-            test-android]
+    needs: [changes, board, build-static, build-android, core-checks, test-php, pack-c, build-wasm,
+            build-wheels, test-nuget-package, test-npm-package, test-apple-mobile, test-android]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.purpose == 'release'
     runs-on: ubuntu-26.04
     permissions:
@@ -1556,11 +1614,11 @@ jobs:
   # cancelled, or was skipped while `changes` said it should run (a too-narrow classifier
   # would otherwise be invisible); .github/scripts/pr_board.py has the gates, one per job.
   pr-board:
-    needs: [changes, core, build-static, build-android, core-checks, core-proofs, test-csharp, test-java, test-python, test-ruby, test-php, test-swift, test-typescript,
-            test-r, test-go, pack-c, build-wasm, build-wheels, test-nuget-package,
-            test-npm-package, test-apple-mobile, test-android, forge, nuget-org-pack, crate-pack,
-            maven-pack, ruby-pack, npm-pack, r-pack, c-pack, pypi-pack, release-prepare, codeql,
-            stage-release]
+    needs: [changes, core, board, build-static, build-android, core-checks, core-proofs,
+            test-csharp, test-java, test-python, test-ruby, test-php, test-swift, test-typescript,
+            test-r, test-go, pack-c, build-wasm, build-wheels, test-nuget-package, test-npm-package,
+            test-apple-mobile, test-android, forge, nuget-org-pack, crate-pack, maven-pack,
+            ruby-pack, npm-pack, r-pack, c-pack, pypi-pack, release-prepare, codeql, stage-release]
     if: always()
     runs-on: ubuntu-26.04
     permissions:
