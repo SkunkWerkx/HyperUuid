@@ -6,7 +6,7 @@
 // jar's JNI base loads instead. The image keeps only the FFM path and no JNI library.
 plugins {
     application
-    id("org.graalvm.buildtools.native") version "1.1.19"
+    id("org.graalvm.buildtools.native") version "1.1.20"
 }
 
 repositories {

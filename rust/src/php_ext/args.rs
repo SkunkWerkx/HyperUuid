@@ -34,7 +34,7 @@ use ext_php_rs::ffi::{
     zend_function, zend_string, zval,
 };
 use ext_php_rs::flags::DataType;
-use ext_php_rs::types::{ZendStr, Zval};
+use ext_php_rs::types::{ClassRef, ZendStr, Zval};
 use ext_php_rs::zend::{ClassEntry, ExecuteData, ExecutorGlobals, ce};
 
 use super::enums::UuidLayout;
@@ -410,18 +410,20 @@ impl ext_php_rs::convert::StubLiteral for LayoutArg {
     }
 }
 
-/// A `Uuid` parameter.
-pub struct UuidArg<'a>(pub &'a Uuid);
+/// A `Uuid` parameter: a shared borrow of the object's value, held for the call. Nothing in
+/// this extension borrows a `Uuid` mutably but `__unserialize` on an object that has no value
+/// yet, so the borrow never conflicts (`$a->equals($a)` is two shared borrows).
+pub struct UuidArg<'a>(pub ClassRef<'a, Uuid>);
 
 impl<'a> FromZvalMut<'a> for UuidArg<'a> {
-    const TYPE: DataType = <&Uuid as ext_php_rs::convert::FromZval>::TYPE;
+    const TYPE: DataType = <ClassRef<'a, Uuid> as ext_php_rs::convert::FromZval>::TYPE;
 
     fn from_zval_mut(zval: &'a mut Zval) -> Option<Self> {
         if !coerce(zval) {
             return None;
         }
         let zval: &'a Zval = zval;
-        <&Uuid as ext_php_rs::convert::FromZval>::from_zval(zval).map(UuidArg)
+        <ClassRef<'a, Uuid> as ext_php_rs::convert::FromZval>::from_zval(zval).map(UuidArg)
     }
 }
 

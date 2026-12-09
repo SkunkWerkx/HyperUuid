@@ -2,7 +2,7 @@
 # 1.15 is the first maturin that builds PyO3 0.30's abi3t extension correctly (its
 # PyModExport entry point; abi3t support itself came in 1.14), and it reads PEP 639's SPDX
 # `license` string and top-level `license-files` below, which needed 1.9.
-requires = ["maturin>=1.15,<2.0"]
+requires = ["maturin>=1.16.0,<2.0"]
 build-backend = "maturin"
 
 [project]
@@ -46,7 +46,7 @@ Issues = "https://github.com/SkunkWerkx/HyperUuid/issues"
 [project.optional-dependencies]
 # mypy is what tests/test_typing.py checks a consumer with; that one test skips without it.
 test = ["pytest>=9.2.0", "mypy>=2.4.1"]
-bench = ["pyperf>=2.10.0"]
+bench = ["pyperf>=2.11.0"]
 
 [tool.maturin]
 manifest-path = "../rust/Cargo.toml"

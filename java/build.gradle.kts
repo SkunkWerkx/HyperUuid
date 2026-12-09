@@ -38,7 +38,7 @@ extra.set("jdkFloor", jdkFloor)
 spotless {
     java {
         target("src/**/*.java", "aot-smoke-test/src/**/*.java", "benchmarks/src/**/*.java")
-        palantirJavaFormat("2.102.0")
+        palantirJavaFormat("2.103.0")
     }
 }
 
