@@ -125,7 +125,7 @@ smallest size that passes everything and 128 is the first that traps (a bounds p
 generated code, never a wrong UUID), so the shipped size is a 256x margin over the tested
 paths, measured rather than proved.
 
-wasm2go is pre-1.0 (v0.4.21 today) with one maintainer. It is pinned in a tool module of its
+wasm2go is pre-1.0 (v0.4.25 today) with one maintainer. It is pinned in a tool module of its
 own, [`internal/wasm2go/`](internal/wasm2go), so it never enters your module graph, and
 because its output is committed, a dead wasm2go would cost this repository its regeneration
 step and cost a consumer nothing: the binding keeps working from the committed file.
@@ -542,12 +542,12 @@ Nothing to build: `go test ./...` runs on the committed core. The core is regene
 after a change to `rust/` or to the pins:
 
 ```sh
-rustup toolchain install 1.99.1 --profile minimal --target wasm32-wasip1
+rustup toolchain install 1.100.0 --profile minimal --target wasm32-wasip1
 go generate     # in go/: builds rust/ for wasm32-wasip1 and rewrites internal/core/core.go
 ```
 
 [`internal/wasm2go`](internal/wasm2go) is the generator: it builds the crate with the rustc
-named in its `rust-toolchain.toml` (1.99.1) and a 64 KiB guest stack
+named in its `rust-toolchain.toml` (1.100.0) and a 64 KiB guest stack
 (`-C link-arg=-zstack-size=65536`), then runs the wasm2go pinned in its own `go.mod` with `-unsafe`, which replaces the memory helpers with `unsafe.Add` access behind a check of
 the access's last byte (CPUs without unaligned access keep the `encoding/binary` path). The
 rustc is pinned as a reproducibility constraint, not a floor: the wasm's bytes follow rustc's

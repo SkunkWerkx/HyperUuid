@@ -28,7 +28,7 @@ declare(strict_types=1);
 // A script, run directly: its helper functions sit beside the steps that use them.
 // phpcs:disable PSR1.Files.SideEffects.FoundWithSymbols
 
-const CARGO_PHP_VERSION = '0.2.2';
+const CARGO_PHP_VERSION = '0.2.5';
 
 /**
  * PHP symbols the extension imports beyond cargo-php's stand-ins: data as null pointers,
@@ -39,7 +39,6 @@ const SYMBOLS_C = <<<'C'
     void *zend_empty_string, *zend_one_char_string[256], *zend_post_startup_cb;
     int mul_function(void) { return -1; }
     int zend_verify_scalar_type_hint(void) { return 0; }
-    int zend_hash_internal_pointer_end_ex(void) { return -1; }
     C;
 
 /** [search, replace, occurrences]. */

@@ -20,11 +20,11 @@ categories = ["data-structures", "no-std", "no-std::no-alloc"]
 crate-type = ["rlib"]
 
 [dependencies]
-getrandom = { version = "0.4.3", default-features = false }
+getrandom = { version = "0.4.4", default-features = false }
 sha1 = { version = "0.11.0", default-features = false }
 pyo3 = { version = "0.30", features = ["extension-module", "abi3-py311", "abi3t-py315"], optional = true }
 magnus = { version = "0.9", features = ["rb-sys"], optional = true }
-ext-php-rs = { version = "0.16", optional = true }
+ext-php-rs = { version = "0.17", optional = true }
 no-panic = { version = "0.1", optional = true }
 # Only for the `uuid1` feature: conversions to and from `uuid::Uuid`. Core-only, nothing else.
 uuid = { version = "1.29", optional = true, default-features = false }
@@ -33,7 +33,7 @@ uuid = { version = "1.29", optional = true, default-features = false }
 # `SystemTime::now` unwraps the call (see v7.rs). Already in the graph through getrandom.
 # `entropy.rs` calls `CCRandomGenerateBytes` through it on Apple targets.
 [target.'cfg(unix)'.dependencies]
-libc = { version = "0.2.189", default-features = false }
+libc = { version = "0.2.191", default-features = false }
 
 # Entropy on Linux and Android: ChaCha20 in user space, keyed from `getrandom` (entropy.rs has
 # the two shapes, the measurements, and why it is only these two).
@@ -45,7 +45,7 @@ chacha20 = { version = "0.10.2", default-features = false, features = ["cipher"]
 [build-dependencies]
 # The `php` feature's build script asks the PHP that ext-php-rs builds against whether it is
 # thread-safe, with ext-php-rs's own lookup (`PHP`, else `php` on PATH): build.rs has why.
-ext-php-rs-build = { version = "0.2.0", optional = true }
+ext-php-rs-build = { version = "0.2.2", optional = true }
 
 # One crate, three optional native-extension entry points instead of three satellite
 # crates each path-depending back on this one. Nothing in a plain `cargo cdylib` (the

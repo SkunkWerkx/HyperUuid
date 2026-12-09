@@ -37,7 +37,9 @@ use ext_php_rs::error::Result as ZvalResult;
 use ext_php_rs::exception::{PhpException, PhpResult};
 use ext_php_rs::flags::{ClassFlags, DataType, MethodFlags, PropertyFlags};
 use ext_php_rs::prelude::*;
-use ext_php_rs::types::{ZendCallable, ZendClassObject, ZendHashTable, ZendObject, Zval};
+use ext_php_rs::types::{
+    BorrowError, ZendCallable, ZendClassObject, ZendHashTable, ZendObject, Zval,
+};
 use ext_php_rs::zend::{ClassEntry, ExecuteData, ExecutorGlobals, ce, run_handler};
 use ext_php_rs::zend_fastcall;
 
@@ -380,11 +382,12 @@ fn unserialize(ex: &mut ExecuteData) -> PhpResult<()> {
     };
     // A live value is never rewritten: the 1.0 class's readonly property refused a second
     // write, and `Uuid::nil()` is shared across the request.
-    if target.obj.is_some() {
-        return Err(readonly());
+    match target.try_borrow() {
+        Err(BorrowError::Uninitialized(_)) => {}
+        Ok(_) | Err(_) => return Err(readonly()),
     }
     let uuid = from_data(array)?;
-    target.initialize(uuid);
+    target.initialize(uuid)?;
     Ok(())
 }
 
@@ -397,7 +400,7 @@ fn unserialize(ex: &mut ExecuteData) -> PhpResult<()> {
 ///
 /// `object` must point at a live `zend_object` that nothing else borrows for the returned
 /// lifetime.
-unsafe fn class_object<'a>(object: *mut ZendObject) -> Option<&'a mut ZendClassObject<Uuid>> {
+unsafe fn class_object<'a>(object: *mut ZendObject) -> Option<&'a ZendClassObject<Uuid>> {
     let meta = Uuid::get_metadata();
     // SAFETY: the caller's contract.
     let std = unsafe { &*object };
@@ -410,7 +413,7 @@ unsafe fn class_object<'a>(object: *mut ZendObject) -> Option<&'a mut ZendClassO
         object
             .byte_sub(offset_of!(ZendClassObject<Uuid>, std))
             .cast::<ZendClassObject<Uuid>>()
-            .as_mut()
+            .as_ref()
     }
 }
 

@@ -4,5 +4,5 @@
 # would turn every push red on each Rust release day until someone regenerated. Bump it by
 # regenerating (`go generate` in go/) and committing the new core alongside.
 [toolchain]
-channel = "1.99.1"
+channel = "1.100.0"
 targets = ["wasm32-wasip1"]
