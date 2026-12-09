@@ -39,6 +39,7 @@ const SYMBOLS_C = <<<'C'
     void *zend_empty_string, *zend_one_char_string[256], *zend_post_startup_cb;
     int mul_function(void) { return -1; }
     int zend_verify_scalar_type_hint(void) { return 0; }
+    int zend_hash_internal_pointer_end_ex(void) { return -1; }
     C;
 
 /** [search, replace, occurrences]. */

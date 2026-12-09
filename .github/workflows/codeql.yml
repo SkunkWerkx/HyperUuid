@@ -51,32 +51,32 @@ jobs:
           # No build to trace.
           - language: actions
             build-mode: none
-            runner: ubuntu-latest
+            runner: ubuntu-26.04
           - language: javascript-typescript
             build-mode: none
-            runner: ubuntu-latest
+            runner: ubuntu-26.04
           - language: python
             build-mode: none
-            runner: ubuntu-latest
+            runner: ubuntu-26.04
           - language: ruby
             build-mode: none
-            runner: ubuntu-latest
+            runner: ubuntu-26.04
           # Compiled, with a database built without a build. There is no Kotlin in this
           # repository, so `none` is valid for java-kotlin; the Rust and C# extractors are built
           # for it.
           - language: csharp
             build-mode: none
-            runner: ubuntu-latest
+            runner: ubuntu-26.04
           - language: java-kotlin
             build-mode: none
-            runner: ubuntu-latest
+            runner: ubuntu-26.04
           - language: rust
             build-mode: none
-            runner: ubuntu-latest
+            runner: ubuntu-26.04
           # Go and Swift have no no-build mode. Go's autobuild finds go/go.mod and is right.
           - language: go
             build-mode: autobuild
-            runner: ubuntu-latest
+            runner: ubuntu-26.04
           # Swift's autobuild picks swift/Benchmarks and spends 10-25 minutes on the benchmark
           # package's dependency tree, reaching the library only through it. The build step
           # below compiles the library alone. macos-latest, not the build legs' xcode-27: on
